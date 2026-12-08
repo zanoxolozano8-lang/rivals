@@ -1016,3 +1016,269 @@ startup();
 </script>
 </body>
 </html>
+
+<!-- RIVALS RANKED MODE -->
+<style>
+#ranked-system {
+  background:#100808;
+  color:white;
+  border:1px solid #612020;
+  border-radius:14px;
+  padding:20px;
+  margin:20px 0;
+  font-family:Arial,sans-serif;
+}
+#ranked-system h2 {color:#ff3535;margin-top:0}
+#ranked-system .rank-name {
+  font-size:30px;font-weight:900;color:#ff3535;
+  margin:12px 0;
+}
+#ranked-system .rank-track {
+  height:12px;background:#351919;border-radius:20px;
+  overflow:hidden;margin:12px 0;
+}
+#ranked-system .rank-fill {
+  height:100%;width:0;background:#ed2929;
+  transition:width .4s;
+}
+#ranked-system .rank-stats {
+  display:grid;grid-template-columns:repeat(2,1fr);
+  gap:10px;margin:15px 0;
+}
+#ranked-system .rank-stat {
+  background:#241313;padding:12px;border-radius:9px;
+}
+#ranked-system button {
+  background:#b91f29;color:white;border:0;
+  padding:12px 16px;border-radius:7px;
+  font-weight:bold;cursor:pointer;margin:5px 3px;
+}
+#ranked-system button:hover {background:#ed303a}
+#ranked-system .rank-history {
+  background:#241313;padding:10px;
+  margin-top:12px;border-radius:8px;
+  max-height:150px;overflow:auto;
+}
+</style>
+
+<section id="ranked-system">
+  <h2>⚔ RIVALS RANKED</h2>
+
+  <div>YOUR CURRENT RANK</div>
+  <div class="rank-name" id="rRank">BRONZE</div>
+
+  <div id="rPoints">0 RP</div>
+
+  <div class="rank-track">
+    <div class="rank-fill" id="rProgress"></div>
+  </div>
+
+  <div id="rNext">Next rank: SILVER</div>
+
+  <div class="rank-stats">
+    <div class="rank-stat">
+      <b id="rWins">0</b><br>Wins
+    </div>
+    <div class="rank-stat">
+      <b id="rLosses">0</b><br>Losses
+    </div>
+    <div class="rank-stat">
+      <b id="rStreak">0</b><br>Win streak
+    </div>
+    <div class="rank-stat">
+      <b id="rMatches">0</b><br>Matches
+    </div>
+  </div>
+
+  <h3>RANKED MATCHMAKING</h3>
+  <p id="rOpponent">Find an opponent to begin.</p>
+
+  <button onclick="rStartMatch()">FIND MATCH</button>
+
+  <div id="rBattle" style="display:none">
+    <h3 id="rBattleTitle">Ranked Match</h3>
+    <p id="rDifficulty"></p>
+    <button onclick="rFinishMatch(true)">WIN MATCH</button>
+    <button onclick="rFinishMatch(false)">LOSE MATCH</button>
+  </div>
+
+  <h3>MATCH HISTORY</h3>
+  <div class="rank-history" id="rHistory">
+    No matches played yet.
+  </div>
+</section>
+
+<script>
+(function(){
+
+const ranks = [
+ {name:"BRONZE",min:0},
+ {name:"SILVER",min:1000},
+ {name:"GOLD",min:2000},
+ {name:"PLATINUM",min:3000},
+ {name:"DIAMOND",min:4000},
+ {name:"ONYX",min:5000},
+ {name:"NEMESIS",min:6000},
+ {name:"ARCH NEMESIS",min:7500}
+];
+
+const STORAGE_KEY = "rivals_ranked_v1";
+
+let data = {
+ rp:0,
+ wins:0,
+ losses:0,
+ streak:0,
+ bestStreak:0,
+ history:[]
+};
+
+try {
+ const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+ if(saved && Number.isFinite(saved.rp) &&
+    Number.isFinite(saved.wins) &&
+    Number.isFinite(saved.losses) &&
+    Array.isArray(saved.history)) {
+   data = {...data,...saved};
+ }
+} catch(e) {
+ console.warn("Ranked save could not be loaded.");
+}
+
+let activeMatch = false;
+let opponent = "";
+
+function save(){
+ localStorage.setItem(STORAGE_KEY,JSON.stringify(data));
+}
+
+function getRank(){
+ let current = ranks[0];
+ for(const rank of ranks){
+   if(data.rp >= rank.min) current = rank;
+ }
+ return current;
+}
+
+function render(){
+
+ const rank = getRank();
+ const index = ranks.indexOf(rank);
+ const next = ranks[index+1];
+
+ const progress = next
+   ? ((data.rp-rank.min)/(next.min-rank.min))*100
+   : 100;
+
+ document.getElementById("rRank").textContent=rank.name;
+ document.getElementById("rPoints").textContent=data.rp+" RP";
+ document.getElementById("rWins").textContent=data.wins;
+ document.getElementById("rLosses").textContent=data.losses;
+ document.getElementById("rStreak").textContent=data.streak;
+ document.getElementById("rMatches").textContent=data.wins+data.losses;
+ document.getElementById("rProgress").style.width=progress+"%";
+
+ document.getElementById("rNext").textContent=next
+   ? (next.min-data.rp)+" RP until "+next.name
+   : "MAXIMUM RANK ACHIEVED";
+
+ document.getElementById("rHistory").innerHTML =
+ data.history.length
+ ? data.history.map(item =>
+   `<div style="padding:7px;border-bottom:1px solid #482222">
+   <b style="color:${item.result==="WIN"?"#45d483":"#ff5555"}">
+   ${item.result}</b> — ${item.opponent}
+   <span style="float:right">${item.change>0?"+":""}${item.change} RP</span>
+   </div>`
+ ).join("")
+ : "No matches played yet.";
+
+}
+
+window.rStartMatch = function(){
+
+ if(activeMatch){
+   alert("Finish your current match first!");
+   return;
+ }
+
+ const rank=getRank();
+ const index=ranks.indexOf(rank);
+
+ const opponents=[
+  "RookieBot",
+  "AimMaster",
+  "ClutchBot",
+  "ShadowPlayer",
+  "EliteRival",
+  "NemesisBot"
+ ];
+
+ opponent=opponents[Math.min(index,opponents.length-1)];
+
+ activeMatch=true;
+
+ document.getElementById("rOpponent").textContent=
+ "Opponent found: "+opponent;
+
+ document.getElementById("rBattle").style.display="block";
+ document.getElementById("rBattleTitle").textContent=
+ "BATTLE AGAINST "+opponent;
+
+ document.getElementById("rDifficulty").textContent=
+ "Opponent difficulty: "+rank.name;
+
+};
+
+window.rFinishMatch = function(won){
+
+ if(!activeMatch) return;
+
+ activeMatch=false;
+
+ const previousRank=getRank().name;
+
+ let change=won?25:-15;
+
+ data.rp=Math.max(0,data.rp+change);
+
+ if(won){
+   data.wins++;
+   data.streak++;
+   data.bestStreak=Math.max(data.bestStreak,data.streak);
+ }else{
+   data.losses++;
+   data.streak=0;
+ }
+
+ data.history.unshift({
+   result:won?"WIN":"LOSS",
+   opponent:opponent,
+   change:change
+ });
+
+ data.history=data.history.slice(0,30);
+
+ const newRank=getRank().name;
+
+ save();
+ render();
+
+ document.getElementById("rBattle").style.display="none";
+
+ document.getElementById("rOpponent").textContent=
+ won?"VICTORY! +25 RP":"DEFEAT! -15 RP";
+
+ if(previousRank!==newRank){
+   alert("RANK UPDATE!\n"+previousRank+" → "+newRank);
+ }else{
+   alert(won?"You won! +25 RP":"You lost! -15 RP");
+ }
+
+};
+
+render();
+
+})();
+</script>
+<!-- END RIVALS RANKED MODE -->
