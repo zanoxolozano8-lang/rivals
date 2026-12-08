@@ -1,0 +1,1018 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RIVALS</title>
+
+<style>
+:root{
+ --bg:#090909;
+ --panel:#111;
+ --panel2:#181818;
+ --red:#c51f32;
+ --red2:#801322;
+ --text:#f4f4f4;
+ --muted:#858585;
+ --border:#292929;
+ --green:#43cf83;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;background:var(--bg);color:var(--text);
+ font-family:Arial,Helvetica,sans-serif;
+}
+button,input{font:inherit}
+button{
+ background:var(--red);color:white;border:0;
+ padding:11px 16px;border-radius:6px;
+ cursor:pointer;font-weight:bold;
+}
+button:hover{filter:brightness(1.2)}
+button:disabled{opacity:.4;cursor:not-allowed}
+.hidden{display:none!important}
+#app{display:flex;min-height:100vh}
+.sidebar{
+ width:230px;background:#0c0c0c;border-right:1px solid var(--border);
+ padding:22px 13px;display:flex;flex-direction:column;
+ position:fixed;inset:0 auto 0 0;z-index:5;
+}
+.logo{
+ font-size:28px;font-weight:1000;letter-spacing:4px;
+ color:var(--red);padding:10px 12px 30px;
+}
+.logo small{display:block;font-size:9px;color:#777;letter-spacing:3px;margin-top:5px}
+.nav-label{font-size:10px;color:#686868;font-weight:bold;padding:12px}
+.nav-btn{
+ display:block;width:100%;text-align:left;background:transparent;
+ color:#999;padding:13px;border-radius:6px;margin-bottom:4px;
+}
+.nav-btn.active,.nav-btn:hover{background:#291014;color:white}
+.nav-btn span{margin-right:10px}
+.sidebar-bottom{margin-top:auto;border-top:1px solid var(--border);padding-top:15px}
+.player-mini{display:flex;gap:10px;align-items:center;padding:10px}
+.avatar{
+ width:40px;height:40px;border-radius:9px;background:var(--red);
+ display:grid;place-items:center;font-weight:bold;flex-shrink:0;
+}
+.player-mini strong{display:block;font-size:13px}
+.player-mini small{color:var(--muted)}
+.main{margin-left:230px;width:calc(100% - 230px);min-width:0}
+.topbar{
+ height:65px;border-bottom:1px solid var(--border);
+ display:flex;align-items:center;justify-content:space-between;
+ padding:0 28px;background:#0b0b0b;
+ position:sticky;top:0;z-index:4;
+}
+.top-title{font-weight:bold;letter-spacing:1px}
+.currency{display:flex;gap:15px;font-weight:bold;font-size:13px}
+.currency span{color:#e9b94c}
+.page{padding:27px;max-width:1400px;margin:auto}
+.page-title{font-size:25px;font-weight:900;margin:0 0 7px}
+.page-sub{color:var(--muted);font-size:13px;margin-bottom:25px}
+.card{
+ background:var(--panel);border:1px solid var(--border);
+ border-radius:10px;padding:19px;
+}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.hero{
+ min-height:260px;border-radius:12px;overflow:hidden;
+ padding:30px;display:flex;flex-direction:column;justify-content:center;
+ background:linear-gradient(110deg,#3b0912,#17090b 60%,#080808);
+ border:1px solid #59202b;position:relative;
+}
+.hero:after{
+ content:"R";position:absolute;right:7%;top:-50px;
+ font-size:290px;font-weight:1000;color:#ffffff08;
+}
+.hero h1{font-size:48px;margin:0;letter-spacing:5px}
+.hero p{color:#c7aeb2;max-width:430px;line-height:1.6}
+.hero button{width:max-content;z-index:1}
+.stats-grid{
+ display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+ gap:12px;margin:17px 0;
+}
+.stat{background:var(--panel);border:1px solid var(--border);padding:16px;border-radius:9px}
+.stat small{color:var(--muted);display:block;margin-bottom:9px}
+.stat strong{font-size:23px}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin:25px 0 13px}
+.section-head h2{font-size:17px;margin:0}
+.muted{color:var(--muted)}
+.progress{height:7px;background:#303030;border-radius:10px;overflow:hidden;margin-top:10px}
+.progress div{height:100%;background:var(--red);width:0%}
+.arena{
+ background:radial-gradient(ellipse at center,#4c101c 0%,#20080e 45%,#090909 100%);
+ border:1px solid #51202a;border-radius:12px;padding:24px;
+ min-height:300px;position:relative;overflow:hidden;
+}
+.arena:before{
+ content:"";position:absolute;inset:0;
+ background:repeating-linear-gradient(90deg,transparent 0 80px,#ffffff05 81px 82px);
+ pointer-events:none;
+}
+.fighters{display:grid;grid-template-columns:1fr 1fr;gap:20px;position:relative}
+.fighter{text-align:center;padding:15px}
+.fighter-icon{
+ width:100px;height:110px;margin:15px auto;
+ background:linear-gradient(145deg,#762033,#26080f);
+ border:2px solid #a52b42;border-radius:12px;
+ display:grid;place-items:center;font-size:40px;
+}
+.fighter.enemy .fighter-icon{background:linear-gradient(145deg,#303030,#101010);border-color:#777}
+.fighter-name{font-size:18px;font-weight:bold}
+.health-label{display:flex;justify-content:space-between;font-size:12px;margin-top:14px}
+.health{height:10px;background:#333;border-radius:10px;overflow:hidden;margin-top:7px}
+.health div{height:100%;background:var(--green);transition:width .3s}
+.battle-score{text-align:center;font-size:22px;font-weight:bold;padding:15px}
+.vs{font-weight:1000;font-size:22px;color:#e34b61;display:grid;place-items:center}
+.move-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:15px}
+.move-btn{background:#201014;border:1px solid #632433;padding:18px 7px}
+.move-btn small{display:block;color:#c6a5aa;font-weight:normal;margin-top:6px}
+.move-btn.selected{background:var(--red2);border-color:#ff536c}
+.battle-log{
+ margin-top:15px;padding:14px;background:#0d0d0d;
+ border:1px solid var(--border);border-radius:8px;
+ color:#bbb;min-height:75px;line-height:1.6;font-size:13px;
+}
+.select{
+ width:100%;background:#171717;color:white;
+ border:1px solid var(--border);padding:12px;border-radius:6px;
+}
+.weapon-card,.skin-card,.task-card{
+ background:#151515;border:1px solid var(--border);
+ padding:16px;border-radius:9px;
+}
+.weapon-icon,.skin-icon{
+ height:105px;border-radius:7px;background:linear-gradient(140deg,#3d111a,#161616);
+ display:grid;place-items:center;font-size:36px;margin-bottom:12px;
+}
+.weapon-card h3,.skin-card h3{margin:5px 0}
+.weapon-card p,.skin-card p,.task-card p{color:var(--muted);font-size:12px}
+.weapon-card.selected{border-color:var(--red);background:#210e12}
+.weapon-card button,.skin-card button,.task-card button{width:100%;margin-top:12px}
+.rarity{font-size:10px;font-weight:bold;letter-spacing:1px;color:#d65b70}
+.task-card{display:flex;justify-content:space-between;align-items:center;gap:15px}
+.task-card button{width:auto;white-space:nowrap}
+.badge{background:#2b1117;color:#f17a8b;padding:5px 9px;border-radius:5px;font-size:11px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{padding:14px;text-align:left;border-bottom:1px solid var(--border)}
+th{color:var(--muted)}
+.modal-bg{
+ position:fixed;inset:0;background:#000c;z-index:20;
+ display:grid;place-items:center;padding:15px;
+}
+.modal{background:#171717;border:1px solid #444;border-radius:12px;padding:25px;width:min(430px,100%);text-align:center}
+.modal h2{color:#ed5268}
+.modal button{margin-top:12px}
+.toast{
+ position:fixed;bottom:20px;right:20px;background:#241015;
+ border:1px solid #873043;padding:13px 19px;border-radius:7px;
+ z-index:30;display:none;
+}
+@media(max-width:900px){
+ .sidebar{width:65px;padding:15px 6px}
+ .logo{font-size:17px;padding:12px 5px 25px}
+ .logo small,.nav-label,.nav-btn .nav-text,.player-mini strong,.player-mini small{display:none}
+ .nav-btn{text-align:center;padding:14px 5px;font-size:18px}
+ .player-mini{padding:5px}
+ .player-mini .avatar{width:40px;height:40px}
+ .main{margin-left:65px;width:calc(100% - 65px)}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:600px){
+ .page{padding:14px}
+ .topbar{padding:0 13px}
+ .stats-grid{grid-template-columns:repeat(2,1fr)}
+ .hero h1{font-size:34px}
+ .move-grid{grid-template-columns:repeat(2,1fr)}
+ .fighters{gap:3px}
+ .fighter-icon{width:75px;height:85px}
+ .grid{grid-template-columns:1fr}
+ .task-card{align-items:flex-start;flex-direction:column}
+ .task-card button{width:100%}
+}
+</style>
+</head>
+
+<body>
+<div id="app">
+<aside class="sidebar">
+ <div class="logo">RIVALS<small>COMPETITIVE SIMULATOR</small></div>
+
+ <div class="nav-label">MAIN MENU</div>
+ <button class="nav-btn active" data-page="home"><span>⌂</span><span class="nav-text">Home</span></button>
+ <button class="nav-btn" data-page="arena"><span>⚔</span><span class="nav-text">Battle Arena</span></button>
+ <button class="nav-btn" data-page="loadout"><span>▣</span><span class="nav-text">Loadout</span></button>
+ <button class="nav-btn" data-page="shop"><span>◈</span><span class="nav-text">Skin Shop</span></button>
+
+ <div class="nav-label">PROGRESSION</div>
+ <button class="nav-btn" data-page="tasks"><span>☷</span><span class="nav-text">Tasks</span></button>
+ <button class="nav-btn" data-page="rank"><span>♛</span><span class="nav-text">Ranked</span></button>
+ <button class="nav-btn" data-page="stats"><span>▤</span><span class="nav-text">Statistics</span></button>
+
+ <div class="sidebar-bottom">
+  <div class="player-mini">
+   <div class="avatar">R</div>
+   <div><strong id="sideName">Player</strong><small id="sideLevel">Level 1</small></div>
+  </div>
+ </div>
+</aside>
+
+<main class="main">
+ <header class="topbar">
+  <div class="top-title" id="topTitle">HOME</div>
+  <div class="currency">
+   <span>🔑 <b id="keyCount">100</b></span>
+   <span>✦ <b id="xpCount">0</b> XP</span>
+  </div>
+ </header>
+ <div class="page" id="page"></div>
+</main>
+</div>
+
+<div class="modal-bg hidden" id="modalBg">
+ <div class="modal" id="modal"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===========================
+   RIVALS GAME DATA
+=========================== */
+
+const SAVE_KEY="RIVALS_SIMULATOR_SAVE_V1";
+
+const defaultData={
+ name:"Player",
+ keys:100,
+ xp:0,
+ level:1,
+ wins:0,
+ losses:0,
+ streak:0,
+ bestStreak:0,
+ matches:0,
+ rank:"Bronze",
+ selectedWeapon:"Assault Rifle",
+ inventory:["Assault Rifle","Pistol"],
+ skins:[],
+ equippedSkin:{},
+ selectedSkin:"",
+ difficulty:"Normal",
+ completedTasks:[],
+ taskProgress:{},
+ lastDaily:"",
+ rankedWins:0,
+ rankedLosses:0
+};
+
+let data;
+try{
+ data={...defaultData,...JSON.parse(localStorage.getItem(SAVE_KEY)||"{}")};
+}catch(e){
+ data={...defaultData};
+}
+
+const weapons=[
+ {name:"Assault Rifle",type:"Primary",damage:28,accuracy:75,icon:"▰",description:"Balanced automatic weapon."},
+ {name:"Shotgun",type:"Primary",damage:42,accuracy:55,icon:"◢",description:"Powerful close-range option."},
+ {name:"Sniper",type:"Primary",damage:48,accuracy:82,icon:"⌁",description:"High precision weapon."},
+ {name:"Pistol",type:"Secondary",damage:20,accuracy:78,icon:"▱",description:"Reliable secondary weapon."},
+ {name:"Revolver",type:"Secondary",damage:36,accuracy:70,icon:"◉",description:"Heavy secondary weapon."},
+ {name:"SMG",type:"Primary",damage:23,accuracy:80,icon:"▰",description:"Fast and mobile weapon."},
+ {name:"Burst Rifle",type:"Primary",damage:34,accuracy:77,icon:"▤",description:"Controlled burst weapon."},
+ {name:"Bow",type:"Special",damage:39,accuracy:75,icon:"⌒",description:"Precision special weapon."},
+ {name:"Crossbow",type:"Special",damage:43,accuracy:72,icon:"✣",description:"Special precision weapon."},
+ {name:"Flamethrower",type:"Special",damage:32,accuracy:65,icon:"♨",description:"Area-control weapon."},
+ {name:"Grenade Launcher",type:"Special",damage:45,accuracy:60,icon:"◉",description:"Explosive-style game weapon."},
+ {name:"RPG",type:"Special",damage:50,accuracy:58,icon:"➤",description:"Heavy special weapon."},
+ {name:"Minigun",type:"Primary",damage:30,accuracy:68,icon:"✺",description:"Sustained-fire weapon."},
+ {name:"Laser Rifle",type:"Special",damage:38,accuracy:85,icon:"⌖",description:"Futuristic precision weapon."},
+ {name:"Energy Pistol",type:"Secondary",damage:29,accuracy:80,icon:"✦",description:"Energy-powered sidearm."},
+ {name:"Knife",type:"Melee",damage:35,accuracy:88,icon:"╱",description:"Close-range melee option."}
+];
+
+const skins=[
+ {name:"Crimson",weapon:"Assault Rifle",rarity:"RARE",price:75,color:"#b81d37"},
+ {name:"Blood Moon",weapon:"Assault Rifle",rarity:"EPIC",price:160,color:"#5b1020"},
+ {name:"Obsidian",weapon:"Assault Rifle",rarity:"LEGENDARY",price:350,color:"#444"},
+ {name:"Inferno",weapon:"Shotgun",rarity:"EPIC",price:180,color:"#df451f"},
+ {name:"Dark Matter",weapon:"Sniper",rarity:"LEGENDARY",price:400,color:"#542f89"},
+ {name:"Ruby",weapon:"Pistol",rarity:"RARE",price:80,color:"#d32248"},
+ {name:"Phantom",weapon:"SMG",rarity:"EPIC",price:175,color:"#5664a5"},
+ {name:"Gold Rush",weapon:"Revolver",rarity:"LEGENDARY",price:500,color:"#c39a37"},
+ {name:"Frostbite",weapon:"Burst Rifle",rarity:"EPIC",price:190,color:"#72b8cf"},
+ {name:"Void",weapon:"Laser Rifle",rarity:"LEGENDARY",price:450,color:"#793bb5"},
+ {name:"Emerald",weapon:"Energy Pistol",rarity:"RARE",price:110,color:"#238f63"},
+ {name:"Carbon",weapon:"Minigun",rarity:"RARE",price:125,color:"#555"}
+];
+
+const opponents=[
+ {name:"Rookie",rating:1,skill:35},
+ {name:"Bot Alex",rating:2,skill:48},
+ {name:"Striker",rating:3,skill:58},
+ {name:"Phantom",rating:4,skill:68},
+ {name:"Vortex",rating:5,skill:78},
+ {name:"Elite",rating:6,skill:88},
+ {name:"Champion",rating:7,skill:96},
+ {name:"Nightmare",rating:8,skill:105}
+];
+
+const tasks=[
+ {id:"win1",name:"First Victory",description:"Win one battle.",target:1,reward:35,xp:100,type:"wins"},
+ {id:"win3",name:"Getting Serious",description:"Win three battles.",target:3,reward:65,xp:200,type:"wins"},
+ {id:"match5",name:"Battle Ready",description:"Complete five matches.",target:5,reward:75,xp:150,type:"matches"},
+ {id:"streak3",name:"On Fire",description:"Reach a three-win streak.",target:3,reward:100,xp:250,type:"streak"},
+ {id:"damage",name:"Arena Performer",description:"Use five successful attacks.",target:5,reward:45,xp:100,type:"attacks"},
+ {id:"skins",name:"Collector",description:"Own two weapon skins.",target:2,reward:100,xp:200,type:"skins"}
+];
+
+let battle=null;
+let chosenMove=null;
+let selectedOpponent="Rookie";
+let selectedDifficulty="Normal";
+let attackCount=0;
+
+/* ===========================
+   SAVE AND PLAYER PROGRESSION
+=========================== */
+
+function save(){
+ localStorage.setItem(SAVE_KEY,JSON.stringify(data));
+ updateHeader();
+}
+
+function updateHeader(){
+ $("keyCount").textContent=data.keys;
+ $("xpCount").textContent=data.xp;
+ $("sideName").textContent=data.name;
+ $("sideLevel").textContent="Level "+data.level;
+}
+
+function $(id){return document.getElementById(id)}
+
+function toast(message){
+ const t=$("toast");
+ t.textContent=message;
+ t.style.display="block";
+ clearTimeout(window.toastTimer);
+ window.toastTimer=setTimeout(()=>t.style.display="none",2500);
+}
+
+function escapeHTML(value){
+ return String(value).replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+function addXP(amount){
+ data.xp+=amount;
+ let needed=data.level*500;
+
+ while(data.xp>=needed){
+  data.xp-=needed;
+  data.level++;
+  needed=data.level*500;
+  data.keys+=50;
+  toast("LEVEL UP! You reached level "+data.level+"! +50 keys");
+ }
+ save();
+}
+
+function getRank(){
+ const points=data.rankedWins-data.rankedLosses;
+ if(points>=80)return "Grand Champion";
+ if(points>=50)return "Champion";
+ if(points>=30)return "Diamond";
+ if(points>=15)return "Platinum";
+ if(points>=5)return "Gold";
+ if(points>=0)return "Silver";
+ return "Bronze";
+}
+
+function progressTask(type){
+ if(type==="wins")data.taskProgress.wins=(data.taskProgress.wins||0)+1;
+ if(type==="matches")data.taskProgress.matches=(data.taskProgress.matches||0)+1;
+ if(type==="streak")data.taskProgress.streak=data.streak;
+ if(type==="skins")data.taskProgress.skins=data.skins.length;
+ if(type==="attacks")data.taskProgress.attacks=(data.taskProgress.attacks||0)+1;
+ save();
+}
+
+/* ===========================
+   NAVIGATION
+=========================== */
+
+document.querySelectorAll(".nav-btn").forEach(btn=>{
+ btn.addEventListener("click",()=>{
+  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");
+  showPage(btn.dataset.page);
+ });
+});
+
+function showPage(name){
+ $("topTitle").textContent=name.toUpperCase();
+ const page=$("page");
+
+ if(name==="home")renderHome(page);
+ if(name==="arena")renderArena(page);
+ if(name==="loadout")renderLoadout(page);
+ if(name==="shop")renderShop(page);
+ if(name==="tasks")renderTasks(page);
+ if(name==="rank")renderRank(page);
+ if(name==="stats")renderStats(page);
+ window.scrollTo(0,0);
+}
+
+/* ===========================
+   HOME
+=========================== */
+
+function renderHome(page){
+ const needed=data.level*500;
+
+ page.innerHTML=`
+ <section class="hero">
+  <span class="badge">SEASON 01 · ACTIVE</span>
+  <h1>RIVALS</h1>
+  <p>Enter the arena. Choose your loadout. Challenge opponents. Build your streak and become a champion.</p>
+  <button onclick="navigate('arena')">ENTER ARENA →</button>
+ </section>
+
+ <div class="stats-grid">
+  <div class="stat"><small>LEVEL</small><strong>${data.level}</strong></div>
+  <div class="stat"><small>WINS</small><strong>${data.wins}</strong></div>
+  <div class="stat"><small>WIN STREAK</small><strong>${data.streak}</strong></div>
+  <div class="stat"><small>RANK</small><strong style="font-size:18px">${getRank()}</strong></div>
+ </div>
+
+ <div class="card">
+  <div class="section-head" style="margin-top:0">
+   <h2>Level Progress</h2>
+   <span class="muted">${data.xp}/${needed} XP</span>
+  </div>
+  <div class="progress"><div style="width:${data.xp/needed*100}%"></div></div>
+ </div>
+
+ <div class="section-head"><h2>Quick Access</h2></div>
+ <div class="grid">
+  <div class="card"><h3>⚔ Battle Arena</h3><p class="muted">Challenge AI opponents.</p><button onclick="navigate('arena')">Play</button></div>
+  <div class="card"><h3>▣ Loadout</h3><p class="muted">Select your weapons.</p><button onclick="navigate('loadout')">Customize</button></div>
+  <div class="card"><h3>◈ Shop</h3><p class="muted">Collect weapon cosmetics.</p><button onclick="navigate('shop')">Browse</button></div>
+ </div>
+
+ <div class="section-head"><h2>Player Overview</h2></div>
+ <div class="card">
+  <p>Username: <strong>${escapeHTML(data.name)}</strong></p>
+  <p>Rank: <strong>${getRank()}</strong></p>
+  <p>Best streak: <strong>${data.bestStreak}</strong></p>
+  <p>Total matches: <strong>${data.matches}</strong></p>
+  <button class="secondary" onclick="changeName()">Change Username</button>
+ </div>`;
+}
+
+function navigate(name){
+ document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.page===name));
+ showPage(name);
+}
+
+/* ===========================
+   ARENA
+=========================== */
+
+function renderArena(page){
+ page.innerHTML=`
+ <h1 class="page-title">Battle Arena</h1>
+ <p class="page-sub">First to five rounds wins. Make your decisions carefully.</p>
+
+ <div class="card">
+  <div class="grid" style="grid-template-columns:1fr 1fr">
+   <div>
+    <label class="muted">AI OPPONENT</label>
+    <select class="select" id="opponentSelect" onchange="selectedOpponent=this.value">
+     ${opponents.map(o=>`<option value="${o.name}" ${selectedOpponent===o.name?"selected":""}>${o.name} · Skill ${o.skill}</option>`).join("")}
+    </select>
+   </div>
+   <div>
+    <label class="muted">DIFFICULTY</label>
+    <select class="select" id="difficultySelect" onchange="selectedDifficulty=this.value">
+     ${["Easy","Normal","Hard","Extreme"].map(d=>`<option ${selectedDifficulty===d?"selected":""}>${d}</option>`).join("")}
+    </select>
+   </div>
+  </div>
+  <div style="margin-top:17px">
+   <label class="muted">YOUR WEAPON</label>
+   <select class="select" id="battleWeapon">
+    ${data.inventory.map(w=>`<option ${w===data.selectedWeapon?"selected":""}>${escapeHTML(w)}</option>`).join("")}
+   </select>
+  </div>
+  <button style="width:100%;margin-top:18px" onclick="startBattle()">START MATCH</button>
+ </div>
+
+ <div id="battleZone" class="hidden" style="margin-top:20px"></div>`;
+}
+
+function startBattle(){
+ const weapon=$("battleWeapon").value;
+ const opponent=opponents.find(o=>o.name===selectedOpponent);
+
+ battle={
+  weapon,
+  opponent,
+  playerScore:0,
+  enemyScore:0,
+  playerHealth:100,
+  enemyHealth:100,
+  round:1,
+  active:true,
+  log:"The match has started. Choose your move.",
+  ranked:false
+ };
+
+ chosenMove=null;
+ drawBattle();
+}
+
+function drawBattle(){
+ const zone=$("battleZone");
+ if(!battle)return;
+
+ zone.classList.remove("hidden");
+
+ zone.innerHTML=`
+ <div class="section-head"><h2>LIVE MATCH</h2><span class="badge">ROUND ${battle.round}</span></div>
+
+ <div class="arena">
+  <div class="battle-score">
+   YOU <span style="color:#ed5268">${battle.playerScore}</span>
+   :
+   <span style="color:#ed5268">${battle.enemyScore}</span> ${escapeHTML(battle.opponent.name)}
+  </div>
+
+  <div class="fighters">
+   <div class="fighter">
+    <div class="fighter-name">${escapeHTML(data.name)}</div>
+    <div class="fighter-icon">♟</div>
+    <div class="health-label"><span>HEALTH</span><strong>${battle.playerHealth}%</strong></div>
+    <div class="health"><div style="width:${battle.playerHealth}%"></div></div>
+    <small class="muted">${escapeHTML(battle.weapon)}</small>
+   </div>
+
+   <div class="fighter enemy">
+    <div class="fighter-name">${escapeHTML(battle.opponent.name)}</div>
+    <div class="fighter-icon">♟</div>
+    <div class="health-label"><span>HEALTH</span><strong>${battle.enemyHealth}%</strong></div>
+    <div class="health"><div style="width:${battle.enemyHealth}%"></div></div>
+    <small class="muted">AI OPPONENT</small>
+   </div>
+  </div>
+ </div>
+
+ <div class="section-head"><h2>Choose Your Move</h2><span class="muted">Select one action</span></div>
+
+ <div class="move-grid">
+  <button class="move-btn" onclick="chooseMove('attack')">⚔ ATTACK<small>Standard offensive move</small></button>
+  <button class="move-btn" onclick="chooseMove('aim')">⌖ AIM<small>Improve your next attack</small></button>
+  <button class="move-btn" onclick="chooseMove('defend')">◈ DEFEND<small>Reduce incoming points</small></button>
+  <button class="move-btn" onclick="chooseMove('dash')">➤ DASH<small>Evade and reposition</small></button>
+ </div>
+
+ <div class="battle-log" id="battleLog">${escapeHTML(battle.log)}</div>
+
+ <button style="margin-top:15px;background:#444" onclick="endMatchEarly()">Leave Match</button>`;
+}
+
+function chooseMove(move){
+ if(!battle||!battle.active)return;
+
+ chosenMove=move;
+ playRound(move);
+}
+
+function playRound(move){
+ const difficulty={
+  Easy:0.75,
+  Normal:1,
+  Hard:1.2,
+  Extreme:1.45
+ }[selectedDifficulty];
+
+ const skill=battle.opponent.skill*difficulty;
+ const aiMoves=["attack","aim","defend","dash"];
+ let aiMove;
+
+ const roll=Math.random();
+
+ if(roll<Math.min(.6,skill/200))aiMove="attack";
+ else aiMove=aiMoves[Math.floor(Math.random()*aiMoves.length)];
+
+ const weapon=weapons.find(w=>w.name===battle.weapon)||weapons[0];
+
+ let playerPower=weapon.damage;
+ let enemyPower=skill*.35;
+ let log="";
+
+ if(move==="attack"){
+  playerPower+=Math.random()*25;
+  progressTask("attacks");
+ }
+ if(move==="aim")playerPower+=30+Math.random()*15;
+ if(move==="defend")playerPower*=.35;
+ if(move==="dash")playerPower*=.75;
+
+ if(aiMove==="attack")enemyPower+=Math.random()*25;
+ if(aiMove==="aim")enemyPower+=20;
+ if(aiMove==="defend")enemyPower*=.4;
+ if(aiMove==="dash")enemyPower*=.7;
+
+ if(move==="aim"&&aiMove==="attack"){
+  battle.enemyHealth-=Math.min(30,playerPower*.45);
+  log="Your aim caught the opponent off guard.";
+ }else if(move==="attack"&&aiMove==="defend"){
+  battle.enemyHealth-=Math.min(12,playerPower*.2);
+  log="Your opponent defended against your attack.";
+ }else if(move==="dash"&&aiMove==="attack"){
+  battle.playerHealth-=Math.max(1,enemyPower*.25);
+  log="You evaded most of the opponent's move.";
+ }else if(move==="defend"&&aiMove==="attack"){
+  battle.playerHealth-=Math.max(1,enemyPower*.2);
+  log="Your defense reduced the opponent's pressure.";
+ }else{
+  const playerResult=playerPower+Math.random()*20;
+  const enemyResult=enemyPower+Math.random()*20;
+
+  if(move==="attack"&&playerResult>=enemyResult){
+   battle.enemyHealth-=Math.min(35,playerResult*.45);
+   log="Your attack succeeded.";
+  }else if(aiMove==="attack"&&enemyResult>playerResult){
+   battle.playerHealth-=Math.min(35,enemyResult*.4);
+   log="The opponent won the exchange.";
+  }else{
+   log="Both players repositioned. The round continues.";
+  }
+ }
+
+ battle.playerHealth=Math.max(0,Math.min(100,battle.playerHealth));
+ battle.enemyHealth=Math.max(0,Math.min(100,battle.enemyHealth));
+
+ log+=" You chose "+move+". AI chose "+aiMove+".";
+
+ if(battle.playerHealth<=0){
+  battle.enemyScore++;
+  battle.log="You lost the exchange. "+log;
+  nextRound();
+ }else if(battle.enemyHealth<=0){
+  battle.playerScore++;
+  battle.log="You won the round! "+log;
+  nextRound();
+ }else{
+  battle.log=log;
+  battle.round++;
+  drawBattle();
+ }
+}
+
+function nextRound(){
+ if(battle.playerScore>=5){
+  finishMatch(true);
+  return;
+ }
+
+ if(battle.enemyScore>=5){
+  finishMatch(false);
+  return;
+ }
+
+ battle.playerHealth=100;
+ battle.enemyHealth=100;
+ battle.round++;
+ drawBattle();
+}
+
+function finishMatch(won){
+ battle.active=false;
+ data.matches++;
+
+ if(won){
+  data.wins++;
+  data.streak++;
+  data.bestStreak=Math.max(data.bestStreak,data.streak);
+  data.keys+=30;
+  addXP(150);
+  progressTask("wins");
+  toast("VICTORY! +30 keys and +150 XP");
+ }else{
+  data.losses++;
+  data.streak=0;
+  toast("Match lost. Keep practicing.");
+ }
+
+ progressTask("matches");
+ data.rank=getRank();
+ save();
+
+ $("battleZone").innerHTML=`
+ <div class="card" style="text-align:center;padding:45px 20px">
+  <h1 style="font-size:45px;color:${won?"#43cf83":"#ed5268"}">${won?"VICTORY":"DEFEAT"}</h1>
+  <h2>${battle.playerScore} - ${battle.enemyScore}</h2>
+  <p class="muted">${won?"You defeated "+escapeHTML(battle.opponent.name):escapeHTML(battle.opponent.name)+" won this match."}</p>
+  <p>+${won?150:0} XP &nbsp; | &nbsp; +${won?30:0} Keys</p>
+  <button onclick="renderArena($('page'))">PLAY AGAIN</button>
+  <button style="background:#444" onclick="navigate('home')">HOME</button>
+ </div>`;
+}
+
+function endMatchEarly(){
+ if(!battle||!battle.active)return;
+ battle.active=false;
+ battle=null;
+ renderArena($("page"));
+ toast("You left the match.");
+}
+
+/* ===========================
+   LOADOUT
+=========================== */
+
+function renderLoadout(page){
+ page.innerHTML=`
+ <h1 class="page-title">Weapon Loadout</h1>
+ <p class="page-sub">Choose from your unlocked weapons.</p>
+ <div class="card" style="margin-bottom:17px">
+  <strong>Equipped Weapon</strong>
+  <p>${escapeHTML(data.selectedWeapon)}</p>
+ </div>
+ <div class="grid">
+ ${weapons.map(w=>{
+  const owned=data.inventory.includes(w.name);
+  const selected=data.selectedWeapon===w.name;
+
+  return `
+  <div class="weapon-card ${selected?"selected":""}">
+   <div class="weapon-icon">${w.icon}</div>
+   <span class="badge">${w.type}</span>
+   <h3>${w.name}</h3>
+   <p>${w.description}</p>
+   <p>Damage: ${w.damage} · Accuracy: ${w.accuracy}</p>
+   <button ${!owned?"disabled":""} onclick="equipWeapon('${w.name}')">
+    ${selected?"EQUIPPED":owned?"EQUIP":"LOCKED"}
+   </button>
+  </div>`;
+ }).join("")}
+ </div>
+ <div class="section-head"><h2>Weapon Inventory</h2></div>
+ <div class="card">
+  ${data.inventory.map(w=>`<p>▰ ${escapeHTML(w)} ${data.selectedWeapon===w?"<span class='badge'>EQUIPPED</span>":""}</p>`).join("")}
+ </div>`;
+}
+
+function equipWeapon(name){
+ if(!data.inventory.includes(name))return;
+ data.selectedWeapon=name;
+ save();
+ renderLoadout($("page"));
+ toast(name+" equipped.");
+}
+
+/* ===========================
+   SKIN SHOP
+=========================== */
+
+function renderShop(page){
+ page.innerHTML=`
+ <h1 class="page-title">Cosmetics Shop</h1>
+ <p class="page-sub">Unlock weapon finishes using keys.</p>
+ <div class="card" style="margin-bottom:20px">
+  <strong>🔑 Your balance: ${data.keys} keys</strong>
+ </div>
+ <div class="grid">
+ ${skins.map(s=>{
+  const owned=data.skins.includes(s.name);
+  const equipped=data.equippedSkin[s.weapon]===s.name;
+
+  return `
+  <div class="skin-card">
+   <div class="skin-icon" style="background:linear-gradient(135deg,${s.color},#111)">▰</div>
+   <span class="rarity">${s.rarity}</span>
+   <h3>${s.name}</h3>
+   <p>Weapon: ${s.weapon}</p>
+   <p>Price: 🔑 ${s.price}</p>
+   ${owned?
+    `<button onclick="equipSkin('${s.name}')">${equipped?"EQUIPPED":"EQUIP SKIN"}</button>`:
+    `<button onclick="buySkin('${s.name}')">BUY · ${s.price} KEYS</button>`}
+  </div>`;
+ }).join("")}
+ </div>
+ <div class="section-head"><h2>Your Collection</h2></div>
+ <div class="card">
+  ${data.skins.length?data.skins.map(s=>`<p>◈ ${escapeHTML(s)}</p>`).join(""):"<p class='muted'>You have not collected any skins yet.</p>"}
+ </div>`;
+}
+
+function buySkin(name){
+ const skin=skins.find(s=>s.name===name);
+ if(!skin)return;
+ if(data.skins.includes(name))return toast("Already owned.");
+ if(!data.inventory.includes(skin.weapon)){
+  return toast("Unlock the weapon first.");
+ }
+ if(data.keys<skin.price)return toast("Not enough keys.");
+
+ data.keys-=skin.price;
+ data.skins.push(name);
+ progressTask("skins");
+ save();
+ renderShop($("page"));
+ toast("Skin unlocked: "+name);
+}
+
+function equipSkin(name){
+ const skin=skins.find(s=>s.name===name);
+ if(!skin||!data.skins.includes(name))return;
+ data.equippedSkin[skin.weapon]=name;
+ save();
+ renderShop($("page"));
+ toast(name+" equipped.");
+}
+
+/* ===========================
+   TASKS
+=========================== */
+
+function renderTasks(page){
+ page.innerHTML=`
+ <h1 class="page-title">Challenges & Tasks</h1>
+ <p class="page-sub">Complete missions to earn keys and XP.</p>
+
+ <div class="card" style="margin-bottom:18px">
+  <strong>DAILY REWARDS</strong>
+  <p class="muted">Complete the missions below to collect rewards.</p>
+ </div>
+
+ ${tasks.map(t=>{
+  let value=0;
+
+  if(t.type==="wins")value=data.taskProgress.wins||0;
+  if(t.type==="matches")value=data.taskProgress.matches||0;
+  if(t.type==="streak")value=data.streak;
+  if(t.type==="skins")value=data.skins.length;
+  if(t.type==="attacks")value=data.taskProgress.attacks||0;
+
+  value=Math.min(value,t.target);
+  const done=value>=t.target;
+  const claimed=data.completedTasks.includes(t.id);
+
+  return `
+  <div class="task-card" style="margin-bottom:12px">
+   <div style="flex:1">
+    <strong>${t.name}</strong>
+    <p>${t.description}</p>
+    <p>Progress: ${value}/${t.target}</p>
+    <div class="progress"><div style="width:${value/t.target*100}%"></div></div>
+    <p>Reward: 🔑 ${t.reward} · ${t.xp} XP</p>
+   </div>
+   <button ${!done||claimed?"disabled":""} onclick="claimTask('${t.id}')">
+    ${claimed?"CLAIMED":done?"CLAIM":"IN PROGRESS"}
+   </button>
+  </div>`;
+ }).join("")}
+
+ <div class="card">
+  <strong>Task rewards</strong>
+  <p class="muted">Keys can be used to buy cosmetics. XP contributes to your player level.</p>
+ </div>`;
+}
+
+function claimTask(id){
+ const t=tasks.find(t=>t.id===id);
+ if(!t||data.completedTasks.includes(id))return;
+
+ let value=0;
+ if(t.type==="wins")value=data.taskProgress.wins||0;
+ if(t.type==="matches")value=data.taskProgress.matches||0;
+ if(t.type==="streak")value=data.streak;
+ if(t.type==="skins")value=data.skins.length;
+ if(t.type==="attacks")value=data.taskProgress.attacks||0;
+
+ if(value<t.target)return toast("Task not completed.");
+
+ data.completedTasks.push(id);
+ data.keys+=t.reward;
+ addXP(t.xp);
+ save();
+ renderTasks($("page"));
+ toast("Mission claimed! +"+t.reward+" keys");
+}
+
+/* ===========================
+   RANKED
+=========================== */
+
+function renderRank(page){
+ const rank=getRank();
+
+ page.innerHTML=`
+ <h1 class="page-title">Ranked Progression</h1>
+ <p class="page-sub">Build your competitive record.</p>
+ <div class="card" style="text-align:center;padding:40px">
+  <div style="font-size:60px">♛</div>
+  <h1 style="color:#e74c61;font-size:35px">${rank.toUpperCase()}</h1>
+  <p class="muted">Your current simulated rank</p>
+  <div class="stats-grid">
+   <div class="stat"><small>RANKED WINS</small><strong>${data.rankedWins}</strong></div>
+   <div class="stat"><small>RANKED LOSSES</small><strong>${data.rankedLosses}</strong></div>
+   <div class="stat"><small>WIN STREAK</small><strong>${data.streak}</strong></div>
+   <div class="stat"><small>BEST STREAK</small><strong>${data.bestStreak}</strong></div>
+  </div>
+  <button onclick="startRanked()">PLAY RANKED MATCH</button>
+ </div>
+ <div class="section-head"><h2>Rank Requirements</h2></div>
+ <div class="card">
+  ${["Bronze: Starting rank","Silver: 0 points","Gold: 5 points","Platinum: 15 points","Diamond: 30 points","Champion: 50 points","Grand Champion: 80 points"].map(r=>`<p>${r}</p>`).join("")}
+ </div>`;
+}
+
+function startRanked(){
+ startBattle();
+ if(!battle)return;
+ battle.ranked=true;
+ toast("Ranked match started.");
+}
+
+const oldFinishMatch=finishMatch;
+
+/* ===========================
+   STATISTICS
+=========================== */
+
+function renderStats(page){
+ const winRate=data.matches?Math.round(data.wins/data.matches*100):0;
+
+ page.innerHTML=`
+ <h1 class="page-title">Statistics</h1>
+ <p class="page-sub">Your complete career overview.</p>
+ <div class="stats-grid">
+  <div class="stat"><small>TOTAL MATCHES</small><strong>${data.matches}</strong></div>
+  <div class="stat"><small>VICTORIES</small><strong>${data.wins}</strong></div>
+  <div class="stat"><small>DEFEATS</small><strong>${data.losses}</strong></div>
+  <div class="stat"><small>WIN RATE</small><strong>${winRate}%</strong></div>
+  <div class="stat"><small>CURRENT STREAK</small><strong>${data.streak}</strong></div>
+  <div class="stat"><small>BEST STREAK</small><strong>${data.bestStreak}</strong></div>
+  <div class="stat"><small>LEVEL</small><strong>${data.level}</strong></div>
+  <div class="stat"><small>SKINS</small><strong>${data.skins.length}</strong></div>
+ </div>
+ <div class="card">
+  <h3>Account Information</h3>
+  <p>Username: ${escapeHTML(data.name)}</p>
+  <p>Rank: ${getRank()}</p>
+  <p>Owned weapons: ${data.inventory.length}</p>
+  <p>Keys: ${data.keys}</p>
+  <p>XP: ${data.xp}</p>
+  <button class="secondary" onclick="changeName()">Change Username</button>
+  <button style="background:#444" onclick="resetGame()">Reset Game</button>
+ </div>`;
+}
+
+/* ===========================
+   ACCOUNT
+=========================== */
+
+function changeName(){
+ const name=prompt("Enter your new username:",data.name);
+ if(!name||!name.trim())return;
+
+ data.name=name.trim().slice(0,20);
+ save();
+ showPage("home");
+ toast("Username updated.");
+}
+
+function resetGame(){
+ if(!confirm("Reset all RIVALS progress? This cannot be undone."))return;
+ localStorage.removeItem(SAVE_KEY);
+ location.reload();
+}
+
+/* ===========================
+   STARTUP
+=========================== */
+
+function startup(){
+ if(!data.inventory.includes("Pistol"))data.inventory.push("Pistol");
+ if(!data.inventory.includes("Assault Rifle"))data.inventory.push("Assault Rifle");
+
+ if(!data.keys)data.keys=0;
+ if(!data.completedTasks)data.completedTasks=[];
+ if(!data.taskProgress)data.taskProgress={};
+ if(!data.equippedSkin)data.equippedSkin={};
+
+ save();
+ showPage("home");
+}
+
+startup();
+</script>
+</body>
+</html>
